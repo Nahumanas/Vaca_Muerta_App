@@ -234,11 +234,15 @@ export default function Inicio() {
         <h2 className={h2}>Cómo se armó este panel</h2>
         <div className="mt-10 grid gap-x-16 gap-y-12 lg:grid-cols-[1.3fr_1fr]">
           <div className={`space-y-5 ${parrafo}`}>
-            <p className="font-serif text-xl leading-relaxed text-fg">
-              Soy Nahuel Mansilla y estudio Ciencia de Datos. Armé este panel para seguir la producción de Vaca Muerta con
-              datos públicos, desde la descarga hasta el gráfico, y para que cualquiera pueda revisar cómo se calcula cada
-              número.
-            </p>
+            {/* Punto y aparte: cada oración en su propio renglón, como lo pidió Nahuel */}
+            <div className="space-y-3 font-serif text-xl leading-relaxed text-fg">
+              <p>Soy Nahuel Mansilla, estudiante de Ciencia de Datos.</p>
+              <p>Armé este panel para seguir con datos públicos a Vaca Muerta, la principal formación de petróleo y gas del país.</p>
+              <p>
+                Yo mismo descargo los datos oficiales, los limpio y armo los gráficos; el código está publicado para que
+                cualquiera pueda revisar cómo se calcula cada número.
+              </p>
+            </div>
             <p>
               <strong className="font-medium text-fg">Qué entra.</strong> Del conjunto de producción por pozo se toman los
               registros cuya formación es Vaca Muerta. La producción negativa, que no tiene sentido físico, se lleva a cero.
