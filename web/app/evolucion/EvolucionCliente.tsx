@@ -20,17 +20,31 @@ export default function EvolucionCliente({ filas }: { filas: Evolucion[] }) {
 
   // Sumamos todas las empresas elegidas, mes por mes
   const mensual = useMemo(() => {
-    const porMes = new Map<string, { pet: number; gas: number; pozos: number }>();
+    // "tot*" = Vaca Muerta completa, para comparar contra las empresas elegidas
+    const porMes = new Map<string, { pet: number; gas: number; pozos: number; totPet: number; totGas: number }>();
     for (const f of filas) {
       const anio = anioDe(f.fecha);
       if (anio < desde || anio > hasta) continue;
-      if (elegidas.length && !elegidas.includes(f.grupo)) continue;
-      const m = porMes.get(f.fecha) ?? { pet: 0, gas: 0, pozos: 0 };
-      porMes.set(f.fecha, { pet: m.pet + f.prod_pet, gas: m.gas + f.prod_gas, pozos: m.pozos + f.pozos });
+      const m = porMes.get(f.fecha) ?? { pet: 0, gas: 0, pozos: 0, totPet: 0, totGas: 0 };
+      m.totPet += f.prod_pet;
+      m.totGas += f.prod_gas;
+      if (!elegidas.length || elegidas.includes(f.grupo)) {
+        m.pet += f.prod_pet;
+        m.gas += f.prod_gas;
+        m.pozos += f.pozos;
+      }
+      porMes.set(f.fecha, m);
     }
     return [...porMes]
       .sort(([a], [b]) => a.localeCompare(b))
-      .map(([fecha, m]) => ({ fecha, petroleo: kbblD(m.pet, fecha), gas: mmm3D(m.gas, fecha), pozos: m.pozos }));
+      .map(([fecha, m]) => ({
+        fecha,
+        petroleo: kbblD(m.pet, fecha),
+        gas: mmm3D(m.gas, fecha),
+        pozos: m.pozos,
+        petroleoTotal: kbblD(m.totPet, fecha),
+        gasTotal: mmm3D(m.totGas, fecha),
+      }));
   }, [filas, elegidas, desde, hasta]);
 
   // Promedio de cada año
@@ -78,7 +92,8 @@ export default function EvolucionCliente({ filas }: { filas: Evolucion[] }) {
                   datos={mensual}
                   conRangos={false}
                   rangoInicial="Todo"
-                  serie={{ clave: "petroleo", nombre: "Petróleo", unidad: "mil bbl/d", color: "oil", decimales: 1 }}
+                  comparar={elegidas.length ? { clave: "petroleoTotal", nombre: "Total Vaca Muerta" } : undefined}
+                  serie={{ clave: "petroleo", nombre: "Petróleo", unidad: "mil bbl/d", color: elegidas.length ? "empresa" : "oil", decimales: 1 }}
                   extras={[
                     { clave: "gas", nombre: "Gas", unidad: "MMm³/d", decimales: 1 },
                     { clave: "pozos", nombre: "Pozos en producción", unidad: "" },
@@ -93,6 +108,7 @@ export default function EvolucionCliente({ filas }: { filas: Evolucion[] }) {
                   datos={mensual}
                   conRangos={false}
                   rangoInicial="Todo"
+                  comparar={elegidas.length ? { clave: "gasTotal", nombre: "Total Vaca Muerta" } : undefined}
                   serie={{ clave: "gas", nombre: "Gas", unidad: "MMm³/d", color: "gas", decimales: 1 }}
                   extras={[
                     { clave: "petroleo", nombre: "Petróleo", unidad: "mil bbl/d", decimales: 1 },

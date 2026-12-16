@@ -7,7 +7,10 @@
 import { useMemo, useState } from "react";
 import {
   Area,
-  AreaChart,
+  Bar,
+  BarChart,
+  ComposedChart,
+  Line,
   CartesianGrid,
   ReferenceLine,
   ResponsiveContainer,
@@ -23,6 +26,9 @@ import { useEmpresaActiva, useEmpresas } from "@/lib/store";
 
 export type PuntoTotal = { fecha: string; petroleo: number; gas: number; pozos: number; bblPozo: number };
 export type Hito = { fecha: string; etiqueta: string }; // fecha "2025-01"
+
+type Vista = "Mensual" | "Barras por año";
+const VISTAS: Vista[] = ["Mensual", "Barras por año"];
 
 type Rango = "24 meses" | "Desde 2019" | "Todo";
 const RANGOS: Rango[] = ["24 meses", "Desde 2019", "Todo"];
@@ -90,6 +96,7 @@ export default function MainChart({ total, porEmpresa, hitos, promedioBase, acci
   const elegida = useEmpresas((e) => e.elegida);
   const limpiar = useEmpresas((e) => e.limpiar);
   const [rango, setRango] = useState<Rango>("Desde 2019");
+  const [vista, setVista] = useState<Vista>("Mensual");
 
   // Datos del gráfico: el total o la empresa activa
   const datos: Fila[] = useMemo(() => {
@@ -108,6 +115,17 @@ export default function MainChart({ total, porEmpresa, hitos, promedioBase, acci
     const eneros = datos.filter((d) => d.fecha.endsWith("-01")).map((d) => d.fecha);
     return eneros.length > 9 ? eneros.filter((_, i) => i % 2 === 0) : eneros;
   }, [datos, rango]);
+
+  // Barras por año: promedio de cada año (valor = empresa o total; total siempre para comparar)
+  const porAnio = useMemo(() => {
+    const g = new Map<string, { n: number; valor: number; petroleo: number }>();
+    for (const d of datos) {
+      const a = d.fecha.slice(0, 4);
+      const x = g.get(a) ?? { n: 0, valor: 0, petroleo: 0 };
+      g.set(a, { n: x.n + 1, valor: x.valor + d.valor, petroleo: x.petroleo + d.petroleo });
+    }
+    return [...g].sort(([a], [b]) => a.localeCompare(b)).map(([fecha, x]) => ({ fecha, valor: x.valor / x.n, petroleo: x.petroleo / x.n }));
+  }, [datos]);
 
   const desde = datos[0]?.fecha ?? "";
   const ultimo = datos[datos.length - 1];
@@ -148,11 +166,31 @@ export default function MainChart({ total, porEmpresa, hitos, promedioBase, acci
             "Tocá una empresa del ranking para ver solo su curva."
           )}
         </p>
-        <Segmented opciones={RANGOS} valor={rango} onChange={setRango} etiqueta="Rango de tiempo" />
+        <div className="flex flex-wrap items-center gap-5">
+          <Segmented opciones={VISTAS} valor={vista} onChange={setVista} etiqueta="Tipo de gráfico" />
+          <Segmented opciones={RANGOS} valor={rango} onChange={setRango} etiqueta="Rango de tiempo" />
+        </div>
       </div>
       <div className="h-[260px] sm:h-[340px]">
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={datos} margin={{ top: 22, right: 8, bottom: 0, left: 0 }}>
+          {vista === "Barras por año" ? (
+            <BarChart data={porAnio} margin={{ top: 22, right: 8, bottom: 0, left: 0 }} barGap={2}>
+              <CartesianGrid vertical={false} stroke="var(--grid)" strokeDasharray="2 4" />
+              <XAxis dataKey="fecha" tick={{ fill: "var(--dim)", fontSize: 10.5, fontFamily: "var(--font-mono)" }} tickLine={false} axisLine={{ stroke: "var(--border)" }} />
+              <YAxis tick={{ fill: "var(--dim)", fontSize: 10.5, fontFamily: "var(--font-mono)" }} tickFormatter={(v: number) => num(v)} tickLine={false} axisLine={false} width={40} />
+              <Tooltip
+                cursor={{ fill: "var(--panel-2)" }}
+                formatter={(v) => `${num(Number(v), 1)} mil bbl/d`}
+                labelFormatter={(l) => `Promedio ${l}`}
+                contentStyle={{ background: "var(--bg)", border: "1px solid var(--border)", borderRadius: 0, fontSize: 12 }}
+                itemStyle={{ color: "var(--fg)", fontFamily: "var(--font-mono)" }}
+                labelStyle={{ color: "var(--muted)" }}
+              />
+              {empresa && <Bar dataKey="petroleo" name="Total Vaca Muerta" fill="var(--neutral)" isAnimationActive={false} />}
+              <Bar dataKey="valor" name={empresa ?? "Petróleo total"} fill={color} isAnimationActive={false} />
+            </BarChart>
+          ) : (
+          <ComposedChart data={datos} margin={{ top: 22, right: 8, bottom: 0, left: 0 }}>
             <defs>
               <linearGradient id="relleno-principal" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor={color} stopOpacity={0.22} />
@@ -212,6 +250,9 @@ export default function MainChart({ total, porEmpresa, hitos, promedioBase, acci
                 }}
               />
             )}
+            {empresa && (
+              <Line type="monotone" dataKey="petroleo" stroke="var(--dim)" strokeWidth={1.25} strokeDasharray="4 3" dot={false} activeDot={false} isAnimationActive={false} />
+            )}
             <Area
               type="monotone"
               dataKey="valor"
@@ -223,7 +264,8 @@ export default function MainChart({ total, porEmpresa, hitos, promedioBase, acci
               animationDuration={450}
               animationEasing="ease-out"
             />
-          </AreaChart>
+          </ComposedChart>
+          )}
         </ResponsiveContainer>
       </div>
     </>

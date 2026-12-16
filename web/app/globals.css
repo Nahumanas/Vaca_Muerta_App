@@ -2,18 +2,16 @@
   Estilos de toda la web (Tailwind CSS v4). Estilo "terminal de mando":
   - fondo negro continuo, SIN tarjetas: las secciones se separan con líneas finas y aire;
   - un solo color de acento (naranja) para lo importante; todo lo demás en grises;
-  - tres fuentes: serif para títulos, sans para textos y monoespaciada para TODOS los números.
+  - Archivo para títulos y textos; IBM Plex Mono (monoespaciada) para TODOS los números.
 
   Los colores están definidos una sola vez como variables. Hay dos juegos: modo oscuro
   (por defecto) y modo claro "editorial". El botón de tema cambia data-theme en <html>.
 */
 @import "tailwindcss";
-@import "@fontsource-variable/dm-sans";
+@import "@fontsource-variable/archivo";
 @import "@fontsource/ibm-plex-mono/400.css";
 @import "@fontsource/ibm-plex-mono/500.css";
 @import "@fontsource/ibm-plex-mono/600.css";
-@import "@fontsource/playfair-display/500.css";
-@import "@fontsource/playfair-display/600.css";
 
 /* "dark:" en Tailwind = cuando <html data-theme="dark"> */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
@@ -21,23 +19,23 @@
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #000000;          /* fondo continuo */
-  --panel: #000000;       /* tooltips y menús (mismo negro, con línea fina) */
+  --bg: #0a0a0a;          /* fondo continuo */
+  --panel: #0a0a0a;       /* tooltips y menús (mismo negro, con línea fina) */
   --panel-2: #0e0e10;     /* hover y pistas de los controles */
   --border: #1f1f23;      /* líneas divisorias */
   --fg: #ececee;          /* títulos y números */
   --muted: #a1a1aa;       /* textos */
   --dim: #5c5c66;         /* textos de menor importancia, ejes */
-  --oil: #ff5c00;         /* ACENTO: petróleo, sliders, resultado principal */
-  --oil-soft: rgba(255, 92, 0, 0.14);
+  --oil: #3b82f6;         /* ACENTO: azul de datos (petróleo, sliders, resultado principal) */
+  --oil-soft: rgba(59, 130, 246, 0.16);
   --gas: #d4d4d8;         /* gas en gris claro: el acento queda solo para el petróleo */
   --gas-soft: rgba(212, 212, 216, 0.10);
   --neutral: #3a3a41;     /* barras y puntos que no se destacan */
   --grid: #141417;
   --up: #3ecf8e;
   --down: #ff4d4d;
-  --accent: #ff5c00;
-  --empresa: #22d3ee;     /* acento de la empresa elegida (el naranja es solo para el total) */
+  --accent: #3b82f6;
+  --empresa: #93c5fd;     /* azul mucho más claro: empresa elegida */
 }
 
 [data-theme="light"] {
@@ -79,8 +77,8 @@
   --color-down: var(--down);
   --color-accent: var(--accent);
   --color-empresa: var(--empresa);
-  --font-sans: "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Archivo Variable", ui-sans-serif, system-ui, sans-serif; /* títulos: misma fuente, más peso */
   --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 }
 

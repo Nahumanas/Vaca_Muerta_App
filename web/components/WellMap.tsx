@@ -17,7 +17,7 @@ const ESTILOS = {
 // Escala de color (un solo tono, de tenue a intenso) según el petróleo acumulado, en escala logarítmica:
 // hay pozos de 1 mil barriles y de más de 1 millón.
 const RAMPA = {
-  dark: ["#3a1a08", "#ff5c00", "#ffd2b3"], // de marrón apagado a naranja y casi blanco
+  dark: ["#10264d", "#3b82f6", "#dbeafe"], // de azul oscuro a azul de datos y casi blanco
   light: ["#c9dde2", "#0f5e73", "#05222b"], // azul petróleo
 };
 
@@ -95,7 +95,7 @@ export default function WellMap({ pozos }: { pozos: Pozo[] }) {
               "circle-radius": ["interpolate", ["linear"], ["zoom"], 6, 2.5, 10, 5, 13, 8],
               "circle-color": ["interpolate", ["linear"], ["get", "log"], 0, c0, 2, c1, 3.3, c2],
               "circle-stroke-width": 0.5,
-              "circle-stroke-color": tema === "dark" ? "#000000" : "#f7f7f5",
+              "circle-stroke-color": tema === "dark" ? "#0a0a0a" : "#f7f7f5",
             }}
           />
         </Source>
