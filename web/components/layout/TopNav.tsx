@@ -8,7 +8,8 @@ import { MOSTRAR_ML } from "@/lib/config";
 import { ThemeToggle } from "./ThemeToggle";
 
 const PESTANAS = [
-  { href: "/", texto: "Resumen" },
+  { href: "/", texto: "Inicio" },
+  { href: "/resumen", texto: "Resumen" },
   { href: "/evolucion", texto: "Evolución" },
   { href: "/empresas", texto: "Empresas" },
   { href: "/mapa", texto: "Mapa" },

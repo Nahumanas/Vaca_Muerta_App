@@ -26,8 +26,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
           <footer className="flex flex-wrap justify-between gap-4 pt-8 pb-28 text-xs text-dim md:pb-8">
             <span>
-              Fuente: Secretaría de Energía de la Nación, datos abiertos (Capítulo IV y Adjunto IV). Formación Vaca
-              Muerta. Proyecto de Nahuel Mansilla.
+              <a className="underline-offset-2 hover:text-fg hover:underline" href="/#fuentes">
+                Fuente: Secretaría de Energía de la Nación, datos abiertos (Capítulo IV y Adjunto IV)
+              </a>
+              . Formación Vaca Muerta. Proyecto de Nahuel Mansilla.
             </span>
             <a className="hover:text-fg" href="https://github.com/Nahumanas/Vaca_Muerta_App">
               Código en GitHub →
