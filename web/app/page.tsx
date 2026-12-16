@@ -1,171 +1,175 @@
-// Vista principal (Resumen): KPIs, evolución del petróleo, market share y hallazgos.
-// Todos los números se calculan con los datos reales: cuando llega un mes nuevo, se actualizan solos.
+// Página de inicio: presenta el proyecto, qué se puede ver, por qué importa y de dónde salen los datos.
+// Los números salen de los datos reales: se actualizan solos cuando llega un mes nuevo.
 import Link from "next/link";
-import { DashboardKPIs } from "@/components/DashboardKPIs";
-import MainChart from "@/components/MainChart";
-import MarketShareRanking from "@/components/MarketShareRanking";
-import ProductionChart from "@/components/ProductionChart";
-import { Badge } from "@/components/ui/Badge";
-import { Card, CardBody, CardHeader, Fila } from "@/components/ui/Card";
-import { MOSTRAR_ML } from "@/lib/config";
-import { PageHeader } from "@/components/ui/PageHeader";
-import { cargarDiseno, cargarEmpresas, cargarInfo, cargarResumen } from "@/lib/datos";
-import { anioDe, mesTexto, num, restarMeses } from "@/lib/formato";
-import { calcularHitos, calcularKPIs, calcularParticipacion, seriesPorEmpresa, topConResto } from "@/lib/indicadores";
+import { IlustracionBarras, IlustracionPozo, IlustracionPuntos } from "@/components/inicio/Ilustraciones";
+import { cargarInfo, cargarResumen } from "@/lib/datos";
+import { mesTexto, num } from "@/lib/formato";
 
-const ANIO_BASE = 2019; // primer año de la Parte 2 del proyecto (Balance Energético)
-const ANIO_INICIO = 2013; // desde acá la producción de Vaca Muerta empieza a ser relevante
+const SECCIONES = [
+  { href: "/resumen", titulo: "Resumen", texto: "Los indicadores clave, la evolución del petróleo y el gas, y quién produce más." },
+  { href: "/evolucion", titulo: "Evolución", texto: "Cuánto creció Vaca Muerta y a qué ritmo. Elegí empresas y compará su curva con el total." },
+  { href: "/empresas", titulo: "Empresas", texto: "El reparto del mercado: participación de cada operadora y cómo cambió con los años." },
+  { href: "/mapa", titulo: "Mapa", texto: "Cada pozo en su lugar, con su producción, para ver dónde se concentra la actividad." },
+];
+
+const titulo = "font-serif text-xl font-semibold tracking-tight text-fg sm:text-2xl";
 
 export default function Inicio() {
   const resumen = cargarResumen();
   const info = cargarInfo();
   const ultimo = resumen[resumen.length - 1];
-  const kpis = calcularKPIs(resumen);
+  const base = resumen.filter((r) => r.fecha.startsWith("2019"));
+  const petBase = base.reduce((s, r) => s + r.petroleo_kbbl_d, 0) / base.length;
 
-  // Serie para el gráfico: además del petróleo, el tooltip muestra gas, pozos y barriles por pozo
-  const serie = resumen.map((r) => ({
-    fecha: r.fecha,
-    petroleo: r.petroleo_kbbl_d,
-    gas: r.gas_MMm3_d,
-    pozos: r.pozos_activos,
-    bblPozo: (r.petroleo_kbbl_d * 1000) / r.pozos_activos,
-  }));
-
-  // Promedios por año
-  const promedioAnual = (anio: number) => {
-    const meses = resumen.filter((r) => anioDe(r.fecha) === anio);
-    const pet = meses.reduce((s, r) => s + r.petroleo_kbbl_d, 0) / meses.length;
-    const pozos = meses.reduce((s, r) => s + r.pozos_activos, 0) / meses.length;
-    return { pet, pozos, bblPorPozo: (pet * 1000) / pozos };
-  };
-  const mesUlt = Number(ultimo.fecha.slice(5, 7));
-  const anioCerrado = mesUlt === 12 ? anioDe(ultimo.fecha) : anioDe(ultimo.fecha) - 1; // último año completo
-  const base = promedioAnual(ANIO_BASE);
-  const cerrado = promedioAnual(anioCerrado);
-
-  // Market share de los últimos 12 meses
-  const desde = restarMeses(ultimo.fecha, 11);
-  const empresas = cargarEmpresas();
-  const ult12 = empresas.filter((e) => e.fecha >= desde);
-  const participacion = calcularParticipacion(ult12, "pet");
-  const ranking = topConResto(participacion, 8);
-  // Curva de cada empresa del ranking (para cuando se elige una)
-  const porEmpresa = seriesPorEmpresa(empresas, serie.map((s) => s.fecha), ranking.map((r) => r.grupo));
-  const [lider, segunda] = participacion;
-
-  const diseno = cargarDiseno();
-  const hitos = calcularHitos(diseno);
-  const dIni = diseno.find((d) => d.anio_fractura === ANIO_INICIO)!;
-  const dFin = diseno.find((d) => d.anio_fractura === anioCerrado)!;
-  const cien = (x: number) => Math.round(x / 100) * 100;
-
-  const enlace = (href: string) => (
-    <Link href={href} className="tabular text-[11px] uppercase tracking-wider text-dim hover:text-oil">
-      Ver detalle →
-    </Link>
-  );
+  const cifras = [
+    { valor: `${num(ultimo.petroleo_kbbl_d, 1)} mil`, rotulo: "barriles de petróleo por día", sub: mesTexto(ultimo.fecha) },
+    { valor: num(ultimo.gas_MMm3_d, 1), rotulo: "millones de m³ de gas por día", sub: mesTexto(ultimo.fecha) },
+    { valor: num(info.pozos), rotulo: "pozos en la base de datos", sub: `desde ${resumen[0].fecha.slice(0, 4)}` },
+    { valor: `${num(info.pct_petroleo_vm, 1)}%`, rotulo: "del petróleo no convencional del país", sub: "es de Vaca Muerta" },
+  ];
 
   return (
     <>
-      <PageHeader
-        titulo="Vaca Muerta, mes a mes"
-        bajada="Producción de petróleo y gas de la formación Vaca Muerta, pozo por pozo, con los datos oficiales de la Secretaría de Energía."
-        derecha={<Badge>Último dato · {mesTexto(ultimo.fecha)}</Badge>}
-      />
+      {/* Portada */}
+      <section className="grid items-center gap-10 border-b border-border py-10 sm:py-16 lg:grid-cols-2">
+        <div>
+          <p className="rotulo mb-4">Datos oficiales · Secretaría de Energía de la Nación</p>
+          <h1 className="font-serif text-5xl font-semibold leading-[1.02] tracking-tight text-fg sm:text-7xl">
+            Vaca Muerta,
+            <br />
+            <span className="text-oil">mes a mes.</span>
+          </h1>
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
+            Un panel para entender cuánto petróleo y gas produce la formación que cambió la matriz energética argentina,
+            pozo por pozo, empresa por empresa. Datos públicos, ordenados y fáciles de leer.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Link href="/resumen" className="bg-oil px-5 py-2.5 tabular text-xs uppercase tracking-wider text-bg hover:opacity-90">
+              Ver el panel →
+            </Link>
+            <a href="#fuentes" className="border border-border px-5 py-2.5 tabular text-xs uppercase tracking-wider text-muted hover:border-dim hover:text-fg">
+              De dónde salen los datos
+            </a>
+          </div>
+        </div>
+        <IlustracionBarras className="w-full" />
+      </section>
 
-      <DashboardKPIs kpis={kpis} />
+      {/* Cifras en vivo */}
+      <section className="grid grid-cols-2 border-b border-border lg:grid-cols-4" aria-label="Cifras del último mes">
+        {cifras.map((c, i) => (
+          <div key={c.rotulo} className={`px-0 py-6 sm:py-8 lg:px-8 ${i % 2 ? "pl-4" : ""} lg:first:pl-0`}>
+            <p className="tabular text-3xl font-medium text-fg sm:text-4xl">{c.valor}</p>
+            <p className="mt-1.5 text-sm text-muted">{c.rotulo}</p>
+            <p className="rotulo mt-1">{c.sub}</p>
+          </div>
+        ))}
+      </section>
 
-      <Fila className="xl:grid-cols-3">
-        <Card id="grafico-principal" className="scroll-mt-16 xl:col-span-2">
-          <MainChart
-            total={serie}
-            porEmpresa={porEmpresa}
-            hitos={hitos}
-            promedioBase={{ valor: base.pet, anio: ANIO_BASE }}
-            accion={enlace("/evolucion")}
-          />
-        </Card>
+      {/* Qué vas a ver */}
+      <section className="border-b border-border py-10 sm:py-14">
+        <p className="rotulo mb-2">Qué vas a ver</p>
+        <h2 className={titulo}>Cuatro vistas, una misma base de datos</h2>
+        <div className="mt-8 grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
+          {SECCIONES.map((s, i) => (
+            <Link key={s.href} href={s.href} className="group bg-bg p-5 transition-colors hover:bg-panel-2 sm:p-6">
+              <p className="tabular text-[11px] text-dim">{String(i + 1).padStart(2, "0")}</p>
+              <p className="mt-3 font-serif text-lg font-semibold text-fg">{s.titulo}</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{s.texto}</p>
+              <p className="mt-4 tabular text-[11px] uppercase tracking-wider text-dim group-hover:text-oil">Abrir →</p>
+            </Link>
+          ))}
+        </div>
+      </section>
 
-        <Card>
-          <CardHeader
-            titulo="Market share"
-            descripcion={`Petróleo, ${mesTexto(desde)} a ${mesTexto(ultimo.fecha)}. Pasá el mouse o tocá una empresa.`}
-            accion={enlace("/empresas")}
-          />
-          <CardBody>
-            <MarketShareRanking datos={ranking} irA="grafico-principal" />
-          </CardBody>
-        </Card>
-      </Fila>
+      {/* Por qué importa */}
+      <section className="grid items-center gap-10 border-b border-border py-10 sm:py-14 lg:grid-cols-2">
+        <div>
+          <p className="rotulo mb-2">Por qué importa</p>
+          <h2 className={titulo}>La energía que se produce hoy define la economía de mañana</h2>
+          <div className="mt-5 space-y-4 text-[15px] leading-relaxed text-muted">
+            <p>
+              Vaca Muerta es una de las mayores reservas de petróleo y gas no convencional del mundo. Con los pozos
+              horizontales y la fractura en etapas, su producción de petróleo se multiplicó: de <span className="tabular text-fg">{num(petBase)} mil</span> barriles diarios en 2019
+              (promedio) a <span className="tabular text-fg">{num(ultimo.petroleo_kbbl_d)} mil</span> en{" "}
+              {mesTexto(ultimo.fecha)}.
+            </p>
+            <p>
+              Ese crecimiento pesa en el empleo y las inversiones de las provincias productoras, en las exportaciones y en
+              el abastecimiento de gas para hogares e industrias. Por eso conviene mirarlo con datos: cuánto se produce,
+              quién lo produce y qué tan eficiente es cada pozo.
+            </p>
+          </div>
+        </div>
+        <IlustracionPozo className="w-full border border-border" />
+      </section>
 
-      <Fila className="xl:grid-cols-3">
-        <Card className="xl:col-span-2">
-          <CardHeader
-            titulo="Evolución del gas"
-            descripcion="Millones de m³ por día. Sube en invierno y baja en verano: acompaña la demanda de calefacción."
-          />
-          <CardBody>
-            <ProductionChart
-              datos={serie}
-              alto={280}
-              serie={{ clave: "gas", nombre: "Gas", unidad: "MMm³/d", color: "gas", decimales: 1 }}
-              extras={[
-                { clave: "petroleo", nombre: "Petróleo", unidad: "mil bbl/d", decimales: 1 },
-                { clave: "pozos", nombre: "Pozos en producción", unidad: "" },
-              ]}
-            />
-          </CardBody>
-        </Card>
+      {/* Mapa / ilustración secundaria + cómo se lee */}
+      <section className="grid items-center gap-10 border-b border-border py-10 sm:py-14 lg:grid-cols-2">
+        <IlustracionPuntos className="order-2 w-full lg:order-1" />
+        <div className="order-1 lg:order-2">
+          <p className="rotulo mb-2">Cómo leerlo</p>
+          <h2 className={titulo}>Del dato crudo a la decisión</h2>
+          <ul className="mt-5 divide-y divide-border text-[15px] leading-relaxed text-muted">
+            <li className="py-3 first:pt-0">
+              <strong className="font-medium text-fg">Mensual:</strong> cada punto es un mes. Cambiá a “Barras por año”
+              para ver el promedio anual y comparar de un vistazo.
+            </li>
+            <li className="py-3">
+              <strong className="font-medium text-fg">Empresas:</strong> elegí una y su curva se dibuja contra el total de
+              Vaca Muerta.
+            </li>
+            <li className="py-3">
+              <strong className="font-medium text-fg">Pozos:</strong> el mapa muestra cada pozo; cuanto más claro, más
+              petróleo.
+            </li>
+          </ul>
+        </div>
+      </section>
 
-        <Card>
-          <CardHeader titulo="Lo que muestran los datos" />
-          <CardBody>
-            <ol className="divide-y divide-border text-sm leading-relaxed">
-              {[
-                <>
-                  <strong className="font-medium text-fg">Vaca Muerta es el {num(info.pct_petroleo_vm, 1)}%</strong> del
-                  petróleo no convencional del país (<span className="tabular">{num(info.pozos)}</span> pozos en la base).
-                </>,
-                <>
-                  El petróleo se multiplicó por{" "}
-                  <strong className="tabular font-medium text-oil">{num(ultimo.petroleo_kbbl_d / base.pet, 1)}</strong>{" "}
-                  desde {ANIO_BASE}: es el que explica el giro exportador del Balance Energético.
-                </>,
-                <>
-                  Cada pozo rinde más: de <strong className="tabular font-medium text-fg">{num(base.bblPorPozo)}</strong> a{" "}
-                  <strong className="tabular font-medium text-fg">{num(cerrado.bblPorPozo)}</strong> barriles por día (
-                  {ANIO_BASE} contra {anioCerrado}).
-                </>,
-                <>
-                  <strong className="font-medium text-fg">{lider.grupo}</strong> produce el{" "}
-                  <span className="tabular">{num(lider.pct, 1)}%</span> del petróleo, seguida por {segunda.grupo} (
-                  <span className="tabular">{num(segunda.pct, 1)}%</span>).
-                </>,
-                <>
-                  La rama horizontal pasó de <strong className="tabular font-medium text-fg">{num(cien(dIni.rama_m))} m</strong>{" "}
-                  ({ANIO_INICIO}) a <strong className="tabular font-medium text-fg">{num(cien(dFin.rama_m))} m</strong> (
-                  {anioCerrado}), y las etapas de fractura de <span className="tabular">{num(dIni.etapas)}</span> a{" "}
-                  <span className="tabular">{num(dFin.etapas)}</span>.
-                </>,
-              ].map((texto, i) => (
-                <li key={i} className="flex gap-4 py-3 first:pt-0">
-                  <span className="tabular text-[11px] text-dim">{String(i + 1).padStart(2, "0")}</span>
-                  <span>{texto}</span>
-                </li>
-              ))}
-            </ol>
-            {MOSTRAR_ML && (
-              <Link
-                href="/predicciones"
-                className="mt-4 flex items-center justify-between border-t border-border pt-4 tabular text-[11px] uppercase tracking-wider text-dim hover:text-oil"
-              >
-                <span>Simulador de rendimiento de pozos</span>
-                <span aria-hidden>→</span>
-              </Link>
-            )}
-          </CardBody>
-        </Card>
-      </Fila>
+      {/* Fuentes */}
+      <section id="fuentes" className="scroll-mt-16 py-10 sm:py-14">
+        <p className="rotulo mb-2">Fuentes oficiales</p>
+        <h2 className={titulo}>De dónde salen los datos</h2>
+        <div className="mt-8 grid gap-8 md:grid-cols-3">
+          <div>
+            <h3 className="text-sm font-medium text-fg">Origen</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              Secretaría de Energía de la Nación, datos abiertos: producción de petróleo y gas por pozo (Capítulo IV) y
+              datos de fractura (Adjunto IV), filtrados a la formación Vaca Muerta.
+            </p>
+            <a
+              href="https://datos.gob.ar/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-block tabular text-[11px] uppercase tracking-wider text-oil hover:text-fg"
+            >
+              Datos abiertos del Estado ↗
+            </a>
+          </div>
+          <div>
+            <h3 className="text-sm font-medium text-fg">Actualización</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              Los datos se descargan y procesan cada semana. La Secretaría los publica con cerca de un mes de rezago: hoy
+              el último dato es <span className="tabular text-fg">{mesTexto(ultimo.fecha)}</span>.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-sm font-medium text-fg">Código abierto</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              El procesamiento y esta web son públicos: podés revisar cómo se calcula cada número.
+            </p>
+            <a
+              href="https://github.com/Nahumanas/Vaca_Muerta_App"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-block tabular text-[11px] uppercase tracking-wider text-oil hover:text-fg"
+            >
+              Ver el código en GitHub ↗
+            </a>
+          </div>
+        </div>
+      </section>
     </>
   );
 }
