@@ -150,9 +150,8 @@ export default function Resumen() {
                   <span className="tabular">{num(dFin.etapas)}</span>.
                 </>,
               ].map((texto, i) => (
-                <li key={i} className="flex gap-4 py-3 first:pt-0">
-                  <span className="tabular text-[11px] text-dim">{String(i + 1).padStart(2, "0")}</span>
-                  <span>{texto}</span>
+                <li key={i} className="py-3 first:pt-0">
+                  {texto}
                 </li>
               ))}
             </ol>

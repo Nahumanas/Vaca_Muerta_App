@@ -25,7 +25,8 @@ export type Pozo = {
   sigla: string; grupo: string; area: string; tipopozo: string; lat: number; lon: number;
   pet_acum_kbbl: number; gas_acum_mm3: number; primer_mes: string; ultimo_mes: string;
 };
-export type Info = { ultimo_mes: string; pozos: number; pozos_modelo: number; pct_petroleo_vm: number };
+// actualizado: día en que se corrió scripts/procesar.py por última vez ("2026-12-10")
+export type Info = { ultimo_mes: string; pozos: number; pozos_modelo: number; pct_petroleo_vm: number; actualizado?: string };
 
 export const cargarResumen = () => filas<Resumen>(leer("resumen_mensual"));
 export const cargarEmpresas = () => filas<Empresa>(leer("empresas_mensual"));

@@ -40,10 +40,8 @@ export function TopNav({ ultimoDato }: { ultimoDato: string }) {
     <header className="sticky top-0 z-20 border-b border-border bg-bg/90 backdrop-blur">
       <div className="mx-auto flex h-12 max-w-[1400px] items-center justify-between gap-6 px-4 sm:px-8">
         <Link href="/" className="flex items-baseline gap-3">
-          <span className="font-serif text-base font-semibold tracking-tight text-fg">Monitor Vaca Muerta</span>
-          <span className="hidden tabular text-[11px] text-dim min-[420px]:inline">
-            <span className="text-oil">●</span> datos a {ultimoDato}
-          </span>
+          <span className="font-serif text-lg font-medium tracking-tight text-fg">Monitor Vaca Muerta</span>
+          <span className="hidden text-xs text-dim min-[420px]:inline">Datos hasta {ultimoDato}</span>
         </Link>
         <div className="flex items-center gap-6">
           <nav className="hidden items-center gap-6 md:flex" aria-label="Secciones">

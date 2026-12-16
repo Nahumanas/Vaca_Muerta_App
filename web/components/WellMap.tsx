@@ -22,9 +22,9 @@ const RAMPA = {
 };
 
 function useTema(): "dark" | "light" {
-  const [tema, setTema] = useState<"dark" | "light">("dark");
+  const [tema, setTema] = useState<"dark" | "light">("light");
   useEffect(() => {
-    const leer = () => setTema(document.documentElement.dataset.theme === "light" ? "light" : "dark");
+    const leer = () => setTema(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
     leer();
     window.addEventListener("tema", leer);
     return () => window.removeEventListener("tema", leer);
@@ -95,7 +95,7 @@ export default function WellMap({ pozos }: { pozos: Pozo[] }) {
               "circle-radius": ["interpolate", ["linear"], ["zoom"], 6, 2.5, 10, 5, 13, 8],
               "circle-color": ["interpolate", ["linear"], ["get", "log"], 0, c0, 2, c1, 3.3, c2],
               "circle-stroke-width": 0.5,
-              "circle-stroke-color": tema === "dark" ? "#0a0a0a" : "#e7e5df",
+              "circle-stroke-color": tema === "dark" ? "#0a0a0a" : "#f5f3ee",
             }}
           />
         </Source>

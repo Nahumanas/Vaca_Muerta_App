@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { TopNav } from "@/components/layout/TopNav";
 import { scriptTema } from "@/components/layout/ThemeToggle";
 import { cargarInfo } from "@/lib/datos";
-import { mesTexto } from "@/lib/formato";
+import { mesLargo } from "@/lib/formato";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -15,13 +15,13 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const info = cargarInfo();
   return (
-    // Modo oscuro por defecto. suppressHydrationWarning: el script de abajo puede cambiar data-theme antes de React.
-    <html lang="es" data-theme="dark" suppressHydrationWarning>
+    // Modo claro (papel) por defecto. suppressHydrationWarning: el script de abajo puede cambiar data-theme antes de React.
+    <html lang="es" data-theme="light" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: scriptTema }} />
       </head>
       <body className="min-h-screen">
-        <TopNav ultimoDato={mesTexto(info.ultimo_mes.slice(0, 7))} />
+        <TopNav ultimoDato={mesLargo(info.ultimo_mes.slice(0, 7))} />
         <main className="mx-auto max-w-[1400px] px-4 sm:px-8">
           {children}
           <footer className="flex flex-wrap justify-between gap-4 pt-8 pb-28 text-xs text-dim md:pb-8">

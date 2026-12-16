@@ -1,15 +1,15 @@
 "use client";
-// Botón para cambiar entre modo oscuro (por defecto) y modo claro.
+// Botón para cambiar entre modo claro (por defecto, tono papel) y modo oscuro.
 // La elección se guarda en el navegador (localStorage) para la próxima visita.
 import { useEffect, useState } from "react";
 
 type Tema = "dark" | "light";
 
 export function ThemeToggle() {
-  const [tema, setTema] = useState<Tema>("dark");
+  const [tema, setTema] = useState<Tema>("light");
 
   useEffect(() => {
-    setTema((document.documentElement.dataset.theme as Tema) ?? "dark");
+    setTema((document.documentElement.dataset.theme as Tema) ?? "light");
   }, []);
 
   const cambiar = () => {
@@ -36,4 +36,4 @@ export function ThemeToggle() {
 }
 
 // Script que corre ANTES de pintar la página: aplica el tema guardado y evita un "flash" de color.
-export const scriptTema = `try{var t=localStorage.getItem("tema");document.documentElement.dataset.theme=t==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}`;
+export const scriptTema = `try{var t=localStorage.getItem("tema");document.documentElement.dataset.theme=t==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}`;
