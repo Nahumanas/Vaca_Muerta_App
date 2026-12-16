@@ -235,9 +235,9 @@ export default function Inicio() {
         <div className="mt-10 grid gap-x-16 gap-y-12 lg:grid-cols-[1.3fr_1fr]">
           <div className={`space-y-5 ${parrafo}`}>
             <p className="font-serif text-xl leading-relaxed text-fg">
-              Soy Nahuel Mansilla y estudio Ciencia de Datos. Armé este panel para seguir la producción de Vaca Muerta con
-              datos públicos, desde la descarga hasta el gráfico, y para que cualquiera pueda revisar cómo se calcula cada
-              número.
+              Soy Nahuel Mansilla, estudiante de Ciencia de Datos. Armé este panel para seguir con datos públicos a Vaca
+              Muerta, la principal formación de petróleo y gas del país. Yo mismo descargo los datos oficiales, los limpio y
+              armo los gráficos; el código está publicado para que cualquiera pueda revisar cómo se calcula cada número.
             </p>
             <p>
               <strong className="font-medium text-fg">Qué entra.</strong> Del conjunto de producción por pozo se toman los
