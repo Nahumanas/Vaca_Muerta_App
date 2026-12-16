@@ -11,6 +11,7 @@ Salida:   datos/procesados/*.parquet  (livianos, se suben a GitHub y los lee la 
 Cada decisión de limpieza está explicada en notebooks/02_limpieza.ipynb.
 """
 import json
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pandas as pd
@@ -189,7 +190,10 @@ def main():
     # Un pequeño archivo con la fecha de los datos, para mostrar en la app "actualizado a..."
     info = {"ultimo_mes": f"{prod['fecha'].max():%Y-%m}", "pozos": int(len(pozos)),
             "pozos_modelo": int(len(salidas["tabla_modelo"])),
-            "pct_petroleo_vm": round(float(participacion_vaca_muerta()), 1)}
+            "pct_petroleo_vm": round(float(participacion_vaca_muerta()), 1),
+            # día de esta corrida en hora argentina (UTC-3, sin horario de verano). No usamos zoneinfo
+            # porque en Windows necesita instalar el paquete tzdata. La web lo muestra en la metodología.
+            "actualizado": datetime.now(timezone(timedelta(hours=-3))).strftime("%Y-%m-%d")}
     (PROCESADOS / "info.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
     print("Listo:", info)
 

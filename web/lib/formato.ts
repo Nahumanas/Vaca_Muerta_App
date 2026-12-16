@@ -14,6 +14,20 @@ export function mesTexto(fecha: string): string {
   return `${MESES[mes - 1]} ${anio}`;
 }
 
+const MESES_LARGOS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+
+// "2026-10" -> "octubre 2026"
+export function mesLargo(fecha: string): string {
+  const [anio, mes] = fecha.split("-").map(Number);
+  return `${MESES_LARGOS[mes - 1]} ${anio}`;
+}
+
+// "2026-12-10" -> "10 de diciembre de 2026"
+export function fechaLarga(fecha: string): string {
+  const [anio, mes, dia] = fecha.split("-").map(Number);
+  return `${dia} de ${MESES_LARGOS[mes - 1]} de ${anio}`;
+}
+
 // 12345.6 -> "12.345,6"
 export function num(x: number, dec = 0): string {
   return x.toLocaleString("es-AR", { minimumFractionDigits: dec, maximumFractionDigits: dec });
