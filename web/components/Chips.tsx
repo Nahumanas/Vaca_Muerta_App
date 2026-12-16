@@ -8,7 +8,7 @@ type Props = { opciones: string[]; elegidas: string[]; onChange: (v: string[]) =
 
 const base = "border px-2.5 py-1.5 text-xs transition-colors sm:px-2 sm:py-0.5";
 const apagado = "border-border text-muted hover:border-dim hover:text-fg";
-const prendido = "border-oil bg-oil text-bg";
+const prendido = "border-empresa bg-empresa text-bg";
 
 export default function Chips({ opciones, elegidas, onChange, vacio = "Todas", visibles = 12 }: Props) {
   const [verTodas, setVerTodas] = useState(false);

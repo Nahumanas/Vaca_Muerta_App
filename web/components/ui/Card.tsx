@@ -18,7 +18,7 @@ export function Fila({ className, ...props }: Props) {
 }
 
 export function Card({ className, ...props }: Props) {
-  return <section className={cn("min-w-0 py-6 sm:py-7 lg:px-8 lg:first:pl-0 lg:last:pr-0", className)} {...props} />;
+  return <section className={cn("min-w-0 py-5 sm:py-6 lg:px-8 lg:first:pl-0 lg:last:pr-0", className)} {...props} />;
 }
 
 export function CardHeader({
@@ -35,7 +35,7 @@ export function CardHeader({
   return (
     <div className={cn("mb-5 flex flex-wrap items-end justify-between gap-3", className)}>
       <div className="min-w-0">
-        <h2 className="font-serif text-xl font-medium tracking-tight text-fg">{titulo}</h2>
+        <h2 className="font-serif text-base font-semibold tracking-tight text-fg">{titulo}</h2>
         {descripcion && <p className="mt-1 text-sm text-muted">{descripcion}</p>}
       </div>
       {accion}
