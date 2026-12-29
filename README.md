@@ -45,6 +45,11 @@ python scripts/procesar.py
 Limpia los CSV y genera en `datos/procesados/` los archivos Parquet que usa la app (~4 MB en total).
 Cada decisión de limpieza está explicada en `notebooks/02_limpieza.ipynb`.
 
+La base descargada solo trae declaraciones juradas cerradas. Si una empresa reabre la de un mes, ese mes desaparece.
+`datos/correcciones/ddjj_abiertas.csv` completa tres casos (Shell 09/2024, O&G Developments 03/2019 y Pluspetrol
+01/2019) con filas oficiales de "Producción de Pozos (DDJJ abiertas y cerradas)". Si la base oficial vuelve a traer
+ese mes, se usa la oficial.
+
 ## Cómo abrir la app
 
 Desde esta carpeta:

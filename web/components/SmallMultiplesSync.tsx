@@ -10,7 +10,7 @@ import { mesTexto, num } from "@/lib/formato";
 import { useEmpresaActiva, useEmpresas } from "@/lib/store";
 
 type Props = {
-  datos: ({ fecha: string } & Record<string, number | string>)[]; // una fila por mes: { fecha, YPF: .., Vista: .. }
+  datos: ({ fecha: string } & Record<string, number | string | null>)[]; // una fila por mes: { fecha, YPF: .., Vista: .. }; null = sin dato
   nombres: string[];
   unidad: string;
 };
@@ -23,7 +23,7 @@ function Valor({ active, payload, unidad }: TooltipContentProps<number, string> 
     <div className="border border-border bg-bg px-2 py-1 text-[11px] leading-tight">
       <p className="tabular text-dim">{mesTexto(String((p.payload as { fecha: string }).fecha))}</p>
       <p className="tabular text-fg">
-        {num(Number(p.value), 1)} <span className="text-dim">{unidad}</span>
+        {p.value == null ? "Sin dato" : <>{num(Number(p.value), 1)} <span className="text-dim">{unidad}</span></>}
       </p>
     </div>
   );
@@ -64,6 +64,7 @@ export default function SmallMultiplesSync({ datos, nombres, unidad }: Props) {
                     cursor={{ stroke: "var(--dim)", strokeWidth: 1 }}
                     position={{ y: 0 }}
                     isAnimationActive={false}
+                    filterNull={false} // para que el tooltip también aparezca en los meses sin dato
                   />
                   <Line
                     type="monotone"
@@ -71,6 +72,7 @@ export default function SmallMultiplesSync({ datos, nombres, unidad }: Props) {
                     stroke={color}
                     strokeWidth={encendida ? 2 : 1.25}
                     dot={false}
+                    connectNulls={false} // un mes sin dato corta la línea en vez de inventar un valor
                     activeDot={{ r: 3, strokeWidth: 0, fill: color }}
                     isAnimationActive={false}
                   />

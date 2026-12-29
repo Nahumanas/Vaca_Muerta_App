@@ -52,13 +52,13 @@ export function calcularParticipacion(filas: Empresa[], producto: "pet" | "gas")
   return ranking.map(([grupo, valor]) => ({ grupo, valor, pct: (valor / total) * 100 }));
 }
 
-// Deja las primeras N y suma el resto en "Resto"
-export function topConResto(part: ParticipacionEmpresa[], n: number): ParticipacionEmpresa[] {
+// Deja las primeras N y suma las demás en una sola fila ("Resto", salvo que se pida otro nombre)
+export function topConResto(part: ParticipacionEmpresa[], n: number, nombre = "Resto"): ParticipacionEmpresa[] {
   if (part.length <= n) return part;
   const resto = part.slice(n);
   return [
     ...part.slice(0, n),
-    { grupo: "Resto", pct: resto.reduce((s, p) => s + p.pct, 0), valor: resto.reduce((s, p) => s + p.valor, 0) },
+    { grupo: nombre, pct: resto.reduce((s, p) => s + p.pct, 0), valor: resto.reduce((s, p) => s + p.valor, 0) },
   ];
 }
 
