@@ -12,6 +12,7 @@ import { anioDe, mesTexto, num, restarMeses, sumarPor } from "@/lib/formato";
 import { calcularParticipacion, topConResto } from "@/lib/indicadores";
 
 const ULT12 = "Últimos 12 meses";
+const FUERA_TOP5 = "Fuera del top 5"; // en los gráficos chicos: todo lo que no es de las 5 principales
 const PRODUCTOS = ["Petróleo", "Gas"] as const;
 
 export default function EmpresasCliente({ filas }: { filas: Empresa[] }) {
@@ -48,19 +49,25 @@ export default function EmpresasCliente({ filas }: { filas: Empresa[] }) {
   const series = useMemo(() => {
     const clave = esPetroleo ? "petroleo_kbbl_d" : "gas_MMm3_d";
     const porMes = new Map<string, Record<string, number>>();
+    const primerMes = new Map<string, string>(); // primer mes con dato de cada empresa
     for (const f of filas) {
+      const g = top5.includes(f.grupo) ? f.grupo : FUERA_TOP5;
+      if (f.fecha < (primerMes.get(g) ?? "9999")) primerMes.set(g, f.fecha);
       if (f.fecha < "2018-01") continue;
-      const g = top5.includes(f.grupo) ? f.grupo : "Resto";
       const fila = porMes.get(f.fecha) ?? {};
       fila[g] = (fila[g] ?? 0) + f[clave];
       porMes.set(f.fecha, fila);
     }
-    // Si una empresa no tiene dato un mes, va 0 (si no, el área apilada queda con un "agujero")
-    const ceros = Object.fromEntries([...top5, "Resto"].map((g) => [g, 0]));
-    return [...porMes].sort(([a], [b]) => a.localeCompare(b)).map(([fecha, v]) => ({ fecha, ...ceros, ...v }));
+    // "Falta" no es "cero": si la empresa ya había aparecido y un mes no tiene dato, va null y la línea se corta.
+    // Antes de su primer mes sí va 0, porque todavía no producía.
+    const valor = (g: string, fecha: string, v: Record<string, number>) => v[g] ?? (fecha < (primerMes.get(g) ?? "9999") ? 0 : null);
+    return [...porMes]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([fecha, v]) => ({ fecha, ...Object.fromEntries([...top5, FUERA_TOP5].map((g) => [g, valor(g, fecha, v)])) }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filas, esPetroleo, claveTop]);
-  const nombresSeries = [...top5, "Resto"];
+  const nombresSeries = [...top5, FUERA_TOP5];
+  const otras = conProduccion - 10; // las que quedan fuera de las 10 filas del ranking
 
   const lider = part[0];
   const top3 = part.slice(0, 3).reduce((s, p) => s + p.pct, 0);
@@ -76,7 +83,7 @@ export default function EmpresasCliente({ filas }: { filas: Empresa[] }) {
         <Card className="xl:col-span-2">
           <CardHeader titulo={`Market share del ${producto.toLowerCase()}`} descripcion={`${textoPeriodo}. Pasá el mouse o tocá una empresa para resaltarla abajo.`} />
           <CardBody>
-<MarketShareRanking datos={topConResto(part, 10)} seleccionables={nombresSeries} />
+            <MarketShareRanking datos={topConResto(part.filter((p) => p.valor > 0), 10, `Otras ${otras}`)} seleccionables={nombresSeries} />
           </CardBody>
         </Card>
         <Card className="divide-y divide-border py-0">

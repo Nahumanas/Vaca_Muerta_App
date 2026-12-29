@@ -23,7 +23,7 @@ function porFrecuencia(valores: string[]) {
 export default function MapaCliente({ pozos }: { pozos: Pozo[] }) {
   const grupos = useMemo(() => porFrecuencia(pozos.map((p) => p.grupo)), [pozos]);
   const tipos = useMemo(() => porFrecuencia(pozos.map((p) => p.tipopozo)), [pozos]);
-  const ultimoMes = pozos.reduce((m, p) => (p.ultimo_mes > m ? p.ultimo_mes : m), "");
+  const ultimoMes = pozos.reduce((m, p) => (p.ultimo_mes && p.ultimo_mes > m ? p.ultimo_mes : m), "");
 
   const [elegidas, setElegidas] = useState<string[]>([]);
   const [tiposElegidos, setTiposElegidos] = useState<string[]>([]);
@@ -39,8 +39,13 @@ export default function MapaCliente({ pozos }: { pozos: Pozo[] }) {
     [pozos, elegidas, tiposElegidos, soloActivos, ultimoMes],
   );
 
+  // Total de petróleo: en millones de bbl; si no llega a 1 millón, en miles, para que una empresa chica no muestre "0"
+  const petKbbl = sel.reduce((s, p) => s + p.pet_acum_kbbl, 0);
+  const enMillones = petKbbl >= 1000;
+  const decimalesPet = enMillones ? (petKbbl < 100_000 ? 1 : 0) : petKbbl > 0 && petKbbl < 10 ? 1 : 0;
+
   const top10 = [...sel].sort((a, b) => b.pet_acum_kbbl - a.pet_acum_kbbl).slice(0, 10);
-  const mmyyyy = (f: string) => `${f.slice(5, 7)}/${f.slice(0, 4)}`;
+  const mmyyyy = (f: string | null) => (f ? `${f.slice(5, 7)}/${f.slice(0, 4)}` : "Sin producción");
 
   return (
     <>
@@ -64,7 +69,7 @@ export default function MapaCliente({ pozos }: { pozos: Pozo[] }) {
       <Fila className="sm:grid-cols-3 sm:divide-y-0 sm:divide-x">
         {[
           { id: "n", titulo: "Pozos en el mapa", valor: sel.length, unidad: "pozos" },
-          { id: "acum", titulo: "Petróleo acumulado", valor: sel.reduce((s, p) => s + p.pet_acum_kbbl, 0) / 1000, unidad: "millones de bbl", color: "oil" as const },
+          { id: "acum", titulo: "Petróleo acumulado", valor: enMillones ? petKbbl / 1000 : petKbbl, decimales: decimalesPet, unidad: enMillones ? "millones de bbl" : "miles de bbl", color: "oil" as const },
           { id: "act", titulo: "Produjeron el último mes", valor: sel.filter((p) => p.ultimo_mes === ultimoMes).length, unidad: "pozos" },
         ].map((k) => (
           <Card key={k.id} className="sm:px-8 sm:first:pl-0 sm:last:pr-0">

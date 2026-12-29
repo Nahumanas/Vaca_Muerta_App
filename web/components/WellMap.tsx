@@ -21,6 +21,11 @@ const RAMPA = {
   light: ["#c3d3e4", "#1f5f9e", "#0b2540"], // azul petróleo
 };
 
+// Dónde cambia de color la escala, en log10 de miles de bbl: 1 mil, 100 mil y 2 millones de bbl.
+// La usan los puntos Y la leyenda, así no se pueden desfasar.
+const PARADAS = [0, 2, 3.3];
+const MEDIO = `${(PARADAS[1] / PARADAS[2]) * 100}%`; // los 100 mil bbl caen al 61% de la barra, no al 50%
+
 function useTema(): "dark" | "light" {
   const [tema, setTema] = useState<"dark" | "light">("light");
   useEffect(() => {
@@ -93,7 +98,7 @@ export default function WellMap({ pozos }: { pozos: Pozo[] }) {
             type="circle"
             paint={{
               "circle-radius": ["interpolate", ["linear"], ["zoom"], 6, 2.5, 10, 5, 13, 8],
-              "circle-color": ["interpolate", ["linear"], ["get", "log"], 0, c0, 2, c1, 3.3, c2],
+              "circle-color": ["interpolate", ["linear"], ["get", "log"], PARADAS[0], c0, PARADAS[1], c1, PARADAS[2], c2],
               "circle-stroke-width": 0.5,
               "circle-stroke-color": tema === "dark" ? "#0a0a0a" : "#f5f3ee",
             }}
@@ -112,19 +117,19 @@ export default function WellMap({ pozos }: { pozos: Pozo[] }) {
             <p>
               Gas acumulado: <span className="tabular">{num(hover.pozo.gas_acum_mm3)} mil m³</span>
             </p>
-            <p className="text-muted">Empezó a producir: {hover.pozo.primer_mes}</p>
+            <p className="text-muted">Empezó a producir: {hover.pozo.primer_mes ?? "sin producción"}</p>
           </Popup>
         )}
       </Map>
 
       {/* Leyenda de colores */}
-      <div className="pointer-events-none absolute bottom-3 left-3 border border-border bg-bg/90 px-3 py-2 text-[11px] text-muted">
+      <div className="pointer-events-none absolute bottom-10 left-3 border sm:bottom-3 border-border bg-bg/90 px-3 py-2 text-[11px] text-muted">
         <p className="rotulo mb-1.5">Petróleo acumulado por pozo</p>
-        <div className="h-1.5 w-44" style={{ background: `linear-gradient(to right, ${c0}, ${c1}, ${c2})` }} />
-        <div className="mt-0.5 flex w-44 justify-between tabular">
-          <span>1 mil bbl</span>
-          <span>100 mil</span>
-          <span>+2 mill.</span>
+        <div className="h-1.5 w-52" style={{ background: `linear-gradient(to right, ${c0}, ${c1} ${MEDIO}, ${c2})` }} />
+        <div className="relative mt-0.5 h-4 w-52 tabular">
+          <span className="absolute left-0">1 mil bbl</span>
+          <span className="absolute -translate-x-1/2" style={{ left: MEDIO }}>100 mil</span>
+          <span className="absolute right-0">+2 mill.</span>
         </div>
       </div>
     </div>
