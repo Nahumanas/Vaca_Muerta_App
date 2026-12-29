@@ -19,6 +19,7 @@ import pandas as pd
 RAIZ = Path(__file__).resolve().parent.parent
 CRUDOS = RAIZ / "datos" / "crudos"
 PROCESADOS = RAIZ / "datos" / "procesados"
+CORRECCIONES = RAIZ / "datos" / "correcciones" / "ddjj_abiertas.csv"
 
 M3_A_BARRILES = 6.2898      # 1 m³ = 6,2898 barriles
 PRESION_MAX_REAL = 20_000   # psi: por encima es un error de carga (los equipos trabajan hasta ~15.000)
@@ -63,6 +64,33 @@ def participacion_vaca_muerta():
     return petroleo[es_vaca_muerta(crudo["formacion"])].sum() / petroleo.sum() * 100
 
 
+def completar_meses_faltantes(prod):
+    """
+    Agrega los meses en los que una empresa no figura en la base que usamos.
+
+    La base "No Convencional" solo trae declaraciones juradas (DDJJ) CERRADAS. Si una empresa reabre la
+    de un mes para rectificarla, ese mes desaparece entero (Shell, septiembre de 2024). La Secretaría
+    publica esas filas aparte, en "Producción de Pozos - AÑO (DDJJ abiertas y cerradas)": de ahí salen
+    las de datos/correcciones/ddjj_abiertas.csv. Son datos oficiales, no estimaciones.
+    """
+    extra = pd.read_csv(CORRECCIONES)
+    # Si la empresa ya tiene datos ese mes (cerró la DDJJ), vale la base oficial y la corrección no se usa
+    clave = ["idempresa", "anio", "mes"]
+    presentes = pd.MultiIndex.from_frame(prod[clave].drop_duplicates())
+    extra = extra[~pd.MultiIndex.from_frame(extra[clave]).isin(presentes)]
+    if extra.empty:
+        return prod
+
+    # La corrección trae solo los números: nombre, ubicación y tipo de pozo salen del mes más cercano del mismo pozo
+    extra = extra.assign(fecha=pd.to_datetime(dict(year=extra["anio"], month=extra["mes"], day=1)))
+    ficha = prod.drop(columns=["idempresa", "empresa", "anio", "mes", "prod_pet", "prod_gas", "prod_agua", "tef"])
+    extra = pd.merge_asof(extra.sort_values("fecha"), ficha.sort_values("fecha"), on="fecha", by="idpozo", direction="nearest")
+    extra["empresa"] = extra["idempresa"].map(prod.drop_duplicates("idempresa").set_index("idempresa")["empresa"])
+    for (empresa, anio, mes), filas in extra.groupby(clave):
+        print(f"   Completado con DDJJ abiertas: {empresa} {mes:02d}/{anio} ({len(filas)} pozos)")
+    return pd.concat([prod, extra[prod.columns]], ignore_index=True)
+
+
 def cargar_produccion():
     archivo = CRUDOS / "produccion_no_convencional.csv"
     prod = pd.read_csv(archivo, low_memory=False)
@@ -70,6 +98,7 @@ def cargar_produccion():
     prod = prod.loc[es_vaca_muerta(prod["formacion"]), COLUMNAS_PROD].copy()
 
     prod["fecha"] = pd.to_datetime(dict(year=prod["anio"], month=prod["mes"], day=1))
+    prod = completar_meses_faltantes(prod)
     prod["grupo"] = prod["idempresa"].map(GRUPOS).fillna(prod["empresa"].str.title())
     # Producción negativa no tiene sentido físico: la pasamos a 0
     for col in ["prod_pet", "prod_gas", "prod_agua"]:
